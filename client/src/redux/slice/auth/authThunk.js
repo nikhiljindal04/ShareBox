@@ -9,7 +9,7 @@ export const registerUser = createAsyncThunk('auth/register', async (formData, {
     const res = await axiosInstance.post('/users/register', formData);
     return res.data;
   } catch (err) {
-    return rejectWithValue(err.response.data.message || 'Registration failed');
+    return rejectWithValue(err.response?.data?.message || 'Registration failed');
   }
 });
 
@@ -19,7 +19,7 @@ export const loginUser = createAsyncThunk('auth/login', async (formData, { rejec
     const res = await axiosInstance.post('/users/login', formData);
     return res.data;
   } catch (err) {
-    return rejectWithValue(err.response.data.message || 'Login failed');
+    return rejectWithValue(err.response?.data?.message || 'Login failed');
   }
 });
 
@@ -31,7 +31,7 @@ export const updateUser = createAsyncThunk('auth/updateUser', async ({ userId, u
     const res = await axiosInstance.put(`/users/user/${userId}`, {username});
     return res.data;
   } catch (err) {
-    return rejectWithValue(err.response.data);
+    return rejectWithValue(err.response?.data || { message: 'Update failed' });
   }
 });
 
@@ -41,21 +41,17 @@ export const deleteUser = createAsyncThunk('auth/deleteUser', async (userId, { r
     await axiosInstance.delete(`/users/user/${userId}`);
     return userId;
   } catch (err) {
-    return rejectWithValue(err.response.data);
+    return rejectWithValue(err.response?.data || { message: 'Delete failed' });
   }
 });
 
 //getUser
 export const getUser = createAsyncThunk('auth/getUser', async (userId, { rejectWithValue }) => {
   try {
-    console.log(userId);
-    
-    const res = await axiosInstance.get(`users/user/${userId}`);
-    console.log(res);
-    
+    const res = await axiosInstance.get(`/users/user/${userId}`);
     return res.data;
   } catch (err) {
-    return rejectWithValue(err.response.data);
+    return rejectWithValue(err.response?.data || { message: 'Get user failed' });
   }
 });
 

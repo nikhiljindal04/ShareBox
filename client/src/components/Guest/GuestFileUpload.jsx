@@ -8,9 +8,9 @@ import axiosInstance from "../../config/axiosInstance";
 const GuestFileUpload = ({guestFiles, updateFiles}) => {
   const fileInputRef = useRef(null);
   const dispatch = useDispatch();
-  const [loading ,setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const [files, setFiles] = useState(guestFiles || []);
+  const [files, setFiles] = useState([]);
   const [enablePassword, setEnablePassword] = useState(false);
   const [password, setPassword] = useState("");
   const [enableExpiry, setEnableExpiry] = useState(false);
@@ -85,18 +85,17 @@ const GuestFileUpload = ({guestFiles, updateFiles}) => {
         formData
       );
       console.log("Files uploaded:", response);
-      if (response.data.message || response.data.message === "Files uploaded successfully!") {
+      if (response.data?.files) {
         toast.success("Files uploaded successfully!");
         const newFiles = response.data.files;
-        const updatedFiles = [...guestFiles, ...newFiles];
+        const updatedFiles = [...(guestFiles || []), ...newFiles];
 
         updateFiles(updatedFiles); // ✅ directly update parent state and localStorage
         setFiles([]);
         setLoading(false);
-        // window.location.reload();
       }
     } catch (err) {
-      toast.error(err?.error || "Upload failed");
+      toast.error(err?.response?.data?.error || err?.response?.data?.message || "Upload failed");
       setLoading(false);
     }
   };

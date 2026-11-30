@@ -46,7 +46,9 @@ const fileSlice = createSlice({
       })
       .addCase(uploadFile.fulfilled, (state, action) => {
         state.loading = false;
-         state.files.push(...action.payload.fileIds);
+        if (Array.isArray(action.payload?.files)) {
+          state.files.push(...action.payload.files);
+        }
       })
       .addCase(uploadFile.rejected, (state, action) => {
         state.loading = false;

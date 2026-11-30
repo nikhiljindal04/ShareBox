@@ -9,7 +9,6 @@ const FileDownload = () => {
   const [password, setPassword] = useState('');
   const [showPasswordPrompt, setShowPasswordPrompt] = useState(false);
   const [error, setError] = useState('');
-  const [downloadLink, setDownloadLink] = useState('');
 
   useEffect(() => {
     const fetchDetails = async () => {

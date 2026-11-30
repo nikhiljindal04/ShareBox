@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getUserFiles } from "../../redux/slice/file/fileThunk";
+import { getUserFiles, deleteFile } from "../../redux/slice/file/fileThunk";
 import { formatDistanceToNowStrict, differenceInDays } from "date-fns";
 import { FaWhatsapp, FaTelegramPlane, FaInstagram, FaEnvelope, FaHeadset,FaDownload } from "react-icons/fa"
 import { toast } from "react-toastify";
@@ -21,10 +21,20 @@ const [filterStatus, setFilterStatus] = useState("");
   const itemsPerPage = 10;
 
   useEffect(() => {
-    if (user && user._id) {
-      dispatch(getUserFiles(user._id));
+    const uid = user?._id || user?.id;
+    if (uid) {
+      dispatch(getUserFiles(uid));
     }
   }, [user, dispatch]);
+
+  const handleDeleteFile = async (fileId) => {
+    try {
+      await dispatch(deleteFile(fileId)).unwrap();
+      toast.success("File deleted successfully!");
+    } catch (err) {
+      toast.error(err?.error || "Failed to delete file");
+    }
+  };
 
   const sortFileName = (filename)=>{
     // Sort the file name to ensure consistent display
@@ -104,7 +114,7 @@ const paginatedFiles = filteredFiles?.slice(
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-bold mb-4">📁 Your Uploaded Files</h2>
         <p className="text-sm text-gray-500">
-  Showing {filteredFiles.length} file{filteredFiles.length !== 1 && "s"}
+  Showing {filteredFiles?.length || 0} file{(filteredFiles?.length || 0) !== 1 && "s"}
 </p>
 
         
@@ -268,10 +278,9 @@ const paginatedFiles = filteredFiles?.slice(
       differenceInDays(new Date(file.expiresAt), new Date()) <= 0;
 
     return (
-      <>
+      <React.Fragment key={file._id}>
         {/* Desktop Row */}
         <tr
-          key={file._id}
           className="hover:bg-[var(--hover-bg-color)] hidden md:table-row"
         >
           <td className="px-6 py-4 text-sm">{sortFileName(file.name)}</td>
@@ -302,6 +311,12 @@ const paginatedFiles = filteredFiles?.slice(
             >
               Share
             </button>
+            <button
+              onClick={() => handleDeleteFile(file._id)}
+              className="text-red-500 hover:text-red-400 underline"
+            >
+              Delete
+            </button>
           </td>
           <td className="px-6 py-4 text-sm text-red-500">
             {isExpired
@@ -320,7 +335,7 @@ const paginatedFiles = filteredFiles?.slice(
         </tr>
 
         {/* Mobile Card */}
-        <tr key={`mobile-${file._id}`} className="block md:hidden border-b border-gray-200">
+        <tr className="block md:hidden border-b border-gray-200">
           <td className="block px-4 py-4">
             <div className="mb-2">
               <strong className="text-gray-700 dark:text-gray-200">📄 {sortFileName(file.name)}</strong>
@@ -364,10 +379,16 @@ const paginatedFiles = filteredFiles?.slice(
               >
                 Share
               </button>
+              <button
+                onClick={() => handleDeleteFile(file._id)}
+                className="text-red-500 underline"
+              >
+                Delete
+              </button>
             </div>
           </td>
         </tr>
-      </>
+      </React.Fragment>
     );
   })}
 </tbody>

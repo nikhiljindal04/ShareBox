@@ -1,6 +1,10 @@
 import mongoose, { Schema } from "mongoose";
 
 const fileSchema = new Schema({
+  gridfsId: {
+    type: mongoose.Schema.Types.ObjectId,
+    default: null,
+  },
   path: {
     type: String,
     required: true,

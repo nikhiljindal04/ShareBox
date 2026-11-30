@@ -12,6 +12,7 @@ import {
 import { toast } from "react-toastify";
 import { Link } from "react-router-dom";
 import { FaEye, FaShare, FaTrashAlt } from "react-icons/fa";
+import axiosInstance from "../../config/axiosInstance";
 
 const GuestFilePreview = ({ guestFiles }) => {
   const dispatch = useDispatch();
@@ -55,13 +56,23 @@ const GuestFilePreview = ({ guestFiles }) => {
     };
   }
 
-  const deleteFile = (fileId) => {
+  const deleteFile = async (fileId) => {
     if (!fileId) {
       toast.error("File ID is invalid.");
       return;
     }
 
-    const updatedFiles = files.filter((file) => file.id !== fileId);
+    try {
+      await axiosInstance.delete(`/files/delete-guest/${fileId}`);
+    } catch (err) {
+      // If file was already removed from server/GridFS, still clean up local state
+      if (err?.response?.status !== 404) {
+        toast.error(err?.response?.data?.error || "Failed to delete file from server.");
+        return;
+      }
+    }
+
+    const updatedFiles = files.filter((file) => (file.id || file._id) !== fileId);
 
     setFiles(updatedFiles);
     localStorage.setItem("guestFiles", JSON.stringify(updatedFiles));
@@ -227,10 +238,9 @@ const GuestFilePreview = ({ guestFiles }) => {
                       0;
 
                     return (
-                      <>
+                      <React.Fragment key={file.id || file._id}>
                         {/* Desktop Row */}
                         <tr
-                          key={file._id}
                           className="hover:bg-[var(--hover-bg-color)] hidden md:table-row"
                         >
                           <td className="px-6 py-4 text-sm">
@@ -302,7 +312,6 @@ const GuestFilePreview = ({ guestFiles }) => {
 
                         {/* Mobile Card */}
                         <tr
-                          key={`mobile-${file._id}`}
                           className="block md:hidden border-b border-gray-200"
                         >
                           <td className="block px-4 py-4">
@@ -375,7 +384,7 @@ const GuestFilePreview = ({ guestFiles }) => {
                             </div>
                           </td>
                         </tr>
-                      </>
+                      </React.Fragment>
                     );
                   })}
                 </tbody>

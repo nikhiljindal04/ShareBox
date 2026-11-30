@@ -1,7 +1,8 @@
 import React, { useRef, useState } from "react";
 import "./FileUploader.css";
 import { useDispatch, useSelector } from "react-redux";
-import { uploadFile } from "../../../redux/slice/file/fileThunk";
+import { uploadFile, getUserFiles } from "../../../redux/slice/file/fileThunk";
+import { getUser } from "../../../redux/slice/auth/authThunk";
 import { toast } from "react-toastify";
 
 const FileUploader = () => {
@@ -79,12 +80,14 @@ const FileUploader = () => {
     }
 
     try {
+      const uid = user._id ? user._id : user.id;
       await dispatch(uploadFile(formData)).unwrap();
       toast.success("Files uploaded successfully!");
       setFiles([]);
-      window.location.reload();
+      dispatch(getUser(uid));
+      dispatch(getUserFiles(uid));
     } catch (err) {
-      toast.error(err?.error || "Upload failed");
+      toast.error(err?.error || err?.message || "Upload failed");
     }
   };
 

@@ -1,4 +1,4 @@
-
+import { useEffect, useState } from "react";
 
 const FilePreview = ({ file }) => { 
     const [loading, setLoading] = useState(true);

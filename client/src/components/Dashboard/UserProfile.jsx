@@ -8,15 +8,16 @@ const UserProfile = () => {
 
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [newUsername, setNewUsername] = useState(user.username);
+  const [newUsername, setNewUsername] = useState(user?.username || "");
+  const userId = user?._id || user?.id;
 
   const handleUpdate = () => {
-    dispatch(updateUser({ userId: user._id, username: newUsername }));
+    dispatch(updateUser({ userId, username: newUsername }));
     setEditModalOpen(false);
   };
 
   const handleDelete = () => {
-    dispatch(deleteUser(user._id));
+    dispatch(deleteUser(userId));
     setDeleteModalOpen(false);
   };
 
@@ -35,7 +36,7 @@ const UserProfile = () => {
           <p className="text-gray-600">@{user.username}</p>
           <p className="text-gray-700">{user.email}</p>
           <p className="text-sm text-gray-500">
-            User ID: <span className="text-xs text-gray-700">{user._id}</span>
+            User ID: <span className="text-xs text-gray-700">{userId}</span>
           </p>
         </div>
       </div>

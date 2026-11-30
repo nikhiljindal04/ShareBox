@@ -3,10 +3,10 @@ import bcrypt from "bcryptjs";
 import express, { Router } from "express";
 
 import jwt from "jsonwebtoken";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "crypto";
 
 const generateUniqueId = () => {
-  return uuidv4();
+  return randomUUID();
 };
 
 // Function to create a new user
@@ -39,23 +39,18 @@ const registerUser = async (req, res) => {
     if (!emailRegex.test(email)) {
       return res.status(400).json({ message: "Invalid email format." });
     }
- const cleanedFullname = fullname.trim().replace(/\s+/g, '');
-const username = `${cleanedFullname.substring(0, 4).toLowerCase()}${generateUniqueId().substring(0, 5)}`;
-
-
-   
+    const cleanedFullname = fullname.trim().replace(/\s+/g, '');
+    const username = `${cleanedFullname.substring(0, 4).toLowerCase()}${generateUniqueId().substring(0, 5)}`;
 
     const pic=Math.floor(Math.random()*100)+1;
     const profilePic=`https://avatar.iran.liara.run/public/${pic}`
-
-
 
     const newUser = new User({
       fullname,
       username,
       email,
         password,
-      profilePic
+        profilePic
     });
 
     await newUser.save();
@@ -145,11 +140,14 @@ const deleteUser = async (req, res) => {
 const loginUser = async (req, res) => {
   const { email, username, password } = req.body;
   try {
+    if ((!email && !username) || !password) {
+      return res.status(400).json({ message: "Email/username and password are required" });
+    }
+
     const user = await User.findOne({
       $or: [{ email: email }, { username: username }],
     });
 
-   
     if (!user) {
       return res.status(401).json({ message: "Invalid email or username" });
     }
@@ -159,7 +157,7 @@ const loginUser = async (req, res) => {
       return res.status(401).json({ message: "Invalid password" });
     }
 
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET || "pastebox_dev_secret", {
       expiresIn: "24h",
     });
     user.lastLogin = new Date();
@@ -190,21 +188,6 @@ const loginUser = async (req, res) => {
   }
 };
 
-
-const verifyToken = (req, res, next) => {
-  const token = req.headers["authorization"];
-  if (!token) {
-    return res.status(401).json({ message: "No token provided" });
-  }
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-    if (err) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-    req.userId = decoded.userId;
-    next();
-  });
-};
-
 export {
   registerUser,
   getUsers,
@@ -212,7 +195,6 @@ export {
   updateUser,
   deleteUser,
   loginUser,
-  verifyToken,
   generateUniqueId,
   logoutUser,
 };
