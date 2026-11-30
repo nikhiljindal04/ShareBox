@@ -20,7 +20,7 @@ const WelcomeSection = ({ user }) => {
     >
       <div className="relative z-10 flex items-center gap-6 flex-wrap">
         <img
-          src={user?.profilePic}
+          src={`https://api.dicebear.com/11.x/bottts/svg?seed=${user.username}`}
           alt="Profile"
           className="w-20 h-20 rounded-full border-4 border-white shadow"
         />

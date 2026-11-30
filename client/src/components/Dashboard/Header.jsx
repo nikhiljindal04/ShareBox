@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import logo from "../../assets/logo.png";
+import logo from "../../assets/logo2.png";
 
+//logged in user header component
 const colorMap = {
   pink: "bg-pink-500",
   blue: "bg-blue-500",
@@ -59,7 +60,7 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
       <div className="hidden sm:flex flex-col text-center">
         <Link to="/" className="flex items-center space-x-2">
           <img src={logo} alt="Logo" className="w-10 h-10" />
-          <span className="text-3xl font-bold text-[var(--primary-text)]">PasteBox</span>
+          <span className="text-3xl font-bold text-[var(--primary-text)]">ShareBox</span>
         </Link>
         <span className="text-base text-[var(--secondary-text)]">File Sharing Made Easy</span>
       </div>

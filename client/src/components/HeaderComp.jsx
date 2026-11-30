@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo2.png";
 
+//guest header component
 const Header = ({ sidebarOpen, setSidebarOpen }) => {
   const [themeDropdownOpen, setThemeDropdownOpen] = useState(false);
   const [sidebarVisible, setSidebarVisible] = useState(false);
@@ -42,7 +43,7 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
       <header className="w-full sm:hidden flex items-center justify-between px-4 py-3 border-b shadow-sm fixed top-0 left-0 z-50 bg-[var(--bg-color)] text-[var(--text-color)]">
         <Link to="/" className="flex items-center space-x-2">
           <img src={logo} alt="Logo" className="w-10 h-10" />
-          <span className="text-xl font-bold text-[var(--primary-text)]">PasteBox</span>
+          <span className="text-xl font-bold text-[var(--primary-text)]">ShareBox</span>
         </Link>
         <button onClick={() => setSidebarVisible(true)} className="focus:outline-none">
           <svg className="w-8 h-8 text-[var(--text-color)]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -107,7 +108,7 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
       <div className="hidden sm:flex flex-col text-center">
               <Link to="/" className="flex items-center space-x-2">
                 <img src={logo} alt="Logo" className="w-10 h-10" />
-                <span className="text-3xl font-bold text-[var(--primary-text)]">PasteBox</span>
+                <span className="text-3xl font-bold text-[var(--primary-text)]">ShareBox</span>
               </Link>
               <span className="text-base text-[var(--secondary-text)]">File Sharing Made Easy</span>
             </div>

@@ -108,7 +108,7 @@ const FileUploader = () => {
         <div className="dropbox-icon">📁</div>
         <div className="dropbox-text">Drop files here</div>
         <div className="dropbox-subtext">
-          Supported formats: JPG, PNG, PDF, MP4, MOV, AVI, MKV (Max 10MB)
+          Supported formats: JPG, PNG, PDF, MP4, MOV, AVI, MKV (Max 1 GB)
         </div>
         <button
           className="browse-btn"
